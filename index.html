@@ -24,13 +24,7 @@
 </head>
 <body>
   <div id="root"></div>
-  <!--
-    The file extensions ".jsx" are NOT recognized as valid JS modules by browsers by default (served as text/jsx not text/javascript)
-    To enable proper loading via Babel, use data-type="module" for babel-standalone, but also set the type to "text/babel" so the browser doesn't try to treat it as native module.
-    The Babel loader will treat it as a module and transpile imports.
-    The fix: Use type="text/babel" and data-type="module" as below.
-  -->
-  <script type="text/babel" data-type="module" src="/src/App.jsx"></script>
+  <script type="text/babel" src="/src/App.jsx"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
