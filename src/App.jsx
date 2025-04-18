@@ -1,6 +1,7 @@
 import { jsxDEV } from "react/jsx-dev-runtime";
-const { useState, useEffect, useRef, useCallback } = React;
-const ReactDOM = window.ReactDOM;
+import { useState, useEffect, useRef, useCallback } from "react";
+import ReactDOM from "window.ReactDOM";
+import { v4 as uuidv4 } from "uuid";
 import SongPlayer from "/src/components/SongPlayer.jsx";
 import PlaylistPanel from "/src/components/PlaylistPanel.jsx";
 import HistoryPanel from "/src/components/HistoryPanel.jsx";
@@ -30,33 +31,43 @@ function App() {
     savePlaylistToStorage(playlist);
   }, [playlist]);
   const handleAssetUpload = useCallback((type, file, url = null) => {
-    const id = `${type}_${file.name}_${Date.now()}`;
+    const id = uuidv4();
+    const assetData = {
+      id,
+      name: file.name,
+      url: url || URL.createObjectURL(file),
+      file
+    };
     setSessionAssets((prev) => ({
       ...prev,
       [type]: {
         ...prev[type],
-        [id]: {
-          id,
-          name: file.name,
-          url: url || URL.createObjectURL(file),
-          file
-        }
+        [id]: assetData
       }
     }));
+    console.log("Asset Added:", type, id, assetData);
     return id;
   }, []);
   const handleAssetDelete = useCallback((type, id) => {
     setSessionAssets((prev) => {
-      const newTypeAssets = { ...prev[type] };
-      if (newTypeAssets[id] && newTypeAssets[id].url && newTypeAssets[id].url.startsWith("blob:")) {
-        URL.revokeObjectURL(newTypeAssets[id].url);
+      const assetToDelete = prev[type]?.[id];
+      if (assetToDelete && assetToDelete.url && assetToDelete.url.startsWith("blob:")) {
+        try {
+          URL.revokeObjectURL(assetToDelete.url);
+          console.log("Revoked blob URL for asset:", id);
+        } catch (e) {
+          console.warn("Error revoking blob URL:", e);
+        }
       }
+      const newTypeAssets = { ...prev[type] };
       delete newTypeAssets[id];
       return { ...prev, [type]: newTypeAssets };
     });
+    console.log("Asset Deleted:", type, id);
   }, []);
   const handleProjectSave = useCallback(
     (project) => {
+      console.log("Saving project:", project);
       setProjects((prev) => {
         const now = Date.now();
         const projectWithTimestamps = {
@@ -78,10 +89,16 @@ function App() {
       setCurrentProjectId(project.id);
     },
     [playlist]
+    // playlist dependency is only needed for adding new projects to it
   );
   const handleProjectDelete = useCallback(
     (id) => {
+      console.log("Deleting project:", id);
       const projectToDelete = projects.find((p) => p.id === id);
+      const nextProjects = projects.filter((s) => s.id !== id);
+      const nextPlaylist = playlist.filter((pid) => pid !== id);
+      setProjects(nextProjects);
+      setPlaylist(nextPlaylist);
       if (projectToDelete) {
         if (projectToDelete.audioAssetId && sessionAssets.audio[projectToDelete.audioAssetId]) {
           handleAssetDelete("audio", projectToDelete.audioAssetId);
@@ -90,14 +107,13 @@ function App() {
           handleAssetDelete("images", projectToDelete.imageAssetId);
         }
       }
-      setProjects((prev) => prev.filter((s) => s.id !== id));
-      setPlaylist((prev) => prev.filter((pid) => pid !== id));
       if (currentProjectId === id) {
-        const currentIndex = playlist.findIndex((pid) => pid === id);
-        const nextPlaylist = playlist.filter((pid) => pid !== id);
         if (nextPlaylist.length > 0) {
-          const nextIndex = Math.min(currentIndex, nextPlaylist.length - 1);
+          const currentIndexInOldPlaylist = playlist.findIndex((pid) => pid === id);
+          const nextIndex = Math.min(Math.max(0, currentIndexInOldPlaylist), nextPlaylist.length - 1);
           setCurrentProjectId(nextPlaylist[nextIndex]);
+        } else if (nextProjects.length > 0) {
+          setCurrentProjectId(nextProjects[nextProjects.length - 1].id);
         } else {
           setCurrentProjectId(null);
         }
@@ -105,6 +121,30 @@ function App() {
     },
     [currentProjectId, playlist, projects, handleAssetDelete, sessionAssets]
   );
+  const handleCreateNew = useCallback(() => {
+    const newId = uuidv4();
+    const newProject = {
+      id: newId,
+      title: "New Song",
+      lyrics: "",
+      timings: [],
+      theme: {
+        // Default theme values
+        mainBg: "#151516",
+        mainFg: "#ffffff",
+        accent: "#f6b73c",
+        highlightBg: "#fde29c",
+        highlightFg: "#222",
+        fontFamily: "Inter"
+      },
+      audioAssetId: null,
+      imageAssetId: null,
+      createdAt: Date.now(),
+      updatedAt: Date.now()
+    };
+    console.log("Creating new project:", newProject);
+    handleProjectSave(newProject);
+  }, [handleProjectSave]);
   const currentProject = projects.find((song) => song.id === currentProjectId) || null;
   const getAudioUrlForCurrent = useCallback(() => {
     if (!currentProject) return null;
@@ -130,6 +170,7 @@ function App() {
           updatedAt: now,
           createdAt: obj.createdAt || (existingIdx !== -1 ? projects[existingIdx].createdAt : now)
         };
+        console.log("Importing song:", importedProject);
         setProjects((prev) => {
           const next = [...prev];
           if (existingIdx !== -1) {
@@ -152,9 +193,14 @@ function App() {
   }, [projects]);
   const handleExportPlaylistData = useCallback(() => {
     let playlistProjects = playlist.map((pid) => projects.find((p) => p.id === pid)).filter(Boolean);
+    if (playlistProjects.length === 0 && playlist.length > 0) {
+      console.warn("Playlist export: Some project IDs in playlist not found in projects list.");
+    }
     const exportBlob = {
       projects: playlistProjects,
+      // Only export projects currently in the playlist
       playlist,
+      // Export the order
       ts: Date.now()
     };
     return JSON.stringify(exportBlob, null, 2);
@@ -162,51 +208,50 @@ function App() {
   const handleImportPlaylistData = useCallback((jsonStr) => {
     try {
       let obj = JSON.parse(jsonStr);
-      if (!obj || !Array.isArray(obj.projects)) throw new Error("Not a valid playlist export format.");
+      if (!obj || !Array.isArray(obj.projects) || !Array.isArray(obj.playlist)) {
+        throw new Error("Not a valid playlist export format.");
+      }
       let addedCount = 0;
-      let skippedCount = 0;
       let updatedCount = 0;
+      let skippedCount = 0;
       const now = Date.now();
-      setProjects((prev) => {
-        let currentProjects = [...prev];
-        let importedProjectIds = new Set(currentProjects.map((p) => p.id));
+      let finalPlaylistOrder = [];
+      console.log("Importing playlist data:", obj);
+      setProjects((prevProjects) => {
+        let currentProjectsMap = new Map(prevProjects.map((p) => [p.id, p]));
+        let importedProjectIds = /* @__PURE__ */ new Set();
         obj.projects.forEach((proj) => {
           if (proj && proj.id) {
+            importedProjectIds.add(proj.id);
             const projectWithTimestamps = {
               ...proj,
               updatedAt: now,
               createdAt: proj.createdAt || now
             };
-            if (importedProjectIds.has(proj.id)) {
-              const existingIdx = currentProjects.findIndex((p) => p.id === proj.id);
-              if (existingIdx !== -1) {
-                currentProjects[existingIdx] = { ...projectWithTimestamps, createdAt: currentProjects[existingIdx].createdAt };
-                updatedCount++;
-              } else {
-                currentProjects.push(projectWithTimestamps);
-                importedProjectIds.add(proj.id);
-                addedCount++;
-              }
+            if (currentProjectsMap.has(proj.id)) {
+              currentProjectsMap.set(proj.id, { ...projectWithTimestamps, createdAt: currentProjectsMap.get(proj.id).createdAt });
+              updatedCount++;
             } else {
-              currentProjects.push(projectWithTimestamps);
-              importedProjectIds.add(proj.id);
+              currentProjectsMap.set(proj.id, projectWithTimestamps);
               addedCount++;
             }
           } else {
             skippedCount++;
           }
         });
-        return currentProjects;
+        finalPlaylistOrder = obj.playlist.filter((pid) => currentProjectsMap.has(pid));
+        return Array.from(currentProjectsMap.values());
       });
-      const finalProjectIds = new Set(projects.map((p) => p.id));
-      const validPlaylist = Array.isArray(obj.playlist) ? obj.playlist.filter((pid) => finalProjectIds.has(pid)) : [];
-      setPlaylist(validPlaylist);
-      alert(`Playlist imported: ${addedCount} songs added, ${updatedCount} updated, ${skippedCount} skipped.`);
+      setPlaylist(finalPlaylistOrder);
+      alert(`Playlist imported: ${addedCount} songs added, ${updatedCount} updated, ${skippedCount} skipped. Playlist order restored.`);
+      if (finalPlaylistOrder.length > 0) {
+        setCurrentProjectId(finalPlaylistOrder[0]);
+      }
     } catch (e) {
       alert("Failed to import playlist: " + e.message);
       console.error("Playlist import error:", e);
     }
-  }, [projects]);
+  }, []);
   function closeModal() {
     setModal(null);
   }
@@ -227,7 +272,7 @@ function App() {
         false,
         {
           fileName: "<stdin>",
-          lineNumber: 233,
+          lineNumber: 307,
           columnNumber: 9
         },
         this
@@ -242,7 +287,7 @@ function App() {
         false,
         {
           fileName: "<stdin>",
-          lineNumber: 242,
+          lineNumber: 316,
           columnNumber: 9
         },
         this
@@ -258,14 +303,14 @@ function App() {
         false,
         {
           fileName: "<stdin>",
-          lineNumber: 246,
+          lineNumber: 320,
           columnNumber: 9
         },
         this
       )
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 232,
+      lineNumber: 306,
       columnNumber: 7
     }, this),
     /* @__PURE__ */ jsxDEV("div", { className: "central-area", children: /* @__PURE__ */ jsxDEV(
@@ -273,6 +318,7 @@ function App() {
       {
         project: currentProject,
         onProjectSave: handleProjectSave,
+        onCreateNewProject: handleCreateNew,
         getAudioUrl: getAudioUrlForCurrent,
         getImageUrl: getImageUrlForCurrent,
         getContrastTextColor,
@@ -285,20 +331,20 @@ function App() {
       false,
       {
         fileName: "<stdin>",
-        lineNumber: 253,
+        lineNumber: 327,
         columnNumber: 9
       },
       this
     ) }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 252,
+      lineNumber: 326,
       columnNumber: 7
     }, this),
     /* @__PURE__ */ jsxDEV("div", { className: "panel right-panel", children: /* @__PURE__ */ jsxDEV("div", { className: "file-export-panel", children: [
       /* @__PURE__ */ jsxDEV("div", { children: [
-        /* @__PURE__ */ jsxDEV("h3", { style: { marginTop: 0 }, children: "Export Song" }, void 0, false, {
+        /* @__PURE__ */ jsxDEV("h3", { style: { marginTop: 0 }, children: "Export Current Song" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 269,
+          lineNumber: 346,
           columnNumber: 13
         }, this),
         /* @__PURE__ */ jsxDEV(
@@ -308,60 +354,62 @@ function App() {
             value: currentProject ? JSON.stringify(currentProject, null, 2) : "",
             style: { minHeight: "60px", fontSize: "0.9em" },
             onClick: (e) => e.target.select(),
-            title: "Copy this exported data (Ctrl+C) and paste it to import on another device."
+            title: "Copy this exported data (Ctrl+C) and paste it to import on another device.",
+            placeholder: "Select a song to export its data..."
           },
           void 0,
           false,
           {
             fileName: "<stdin>",
-            lineNumber: 270,
+            lineNumber: 347,
             columnNumber: 13
           },
           this
         )
       ] }, void 0, true, {
         fileName: "<stdin>",
-        lineNumber: 268,
+        lineNumber: 345,
         columnNumber: 11
       }, this),
       /* @__PURE__ */ jsxDEV("div", { style: { marginTop: "1.1em" }, children: [
         /* @__PURE__ */ jsxDEV("h3", { children: "Import Song" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 279,
+          lineNumber: 358,
           columnNumber: 13
         }, this),
         /* @__PURE__ */ jsxDEV("textarea", { id: "import-song-json", style: { minHeight: "60px", fontSize: "0.9em" }, placeholder: "Paste song JSON here" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 280,
+          lineNumber: 359,
           columnNumber: 13
         }, this),
         /* @__PURE__ */ jsxDEV("button", { onClick: () => {
-          let json = document.getElementById("import-song-json").value;
+          let jsonInput = document.getElementById("import-song-json");
+          let json = jsonInput.value;
           if (json.trim()) {
             handleImportSongData(json);
-            document.getElementById("import-song-json").value = "";
+            jsonInput.value = "";
           } else {
             alert("Please paste song data into the text area first.");
           }
         }, children: "Import Song JSON" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 281,
+          lineNumber: 360,
           columnNumber: 13
         }, this)
       ] }, void 0, true, {
         fileName: "<stdin>",
-        lineNumber: 278,
+        lineNumber: 357,
         columnNumber: 11
       }, this),
       /* @__PURE__ */ jsxDEV("hr", { style: { margin: "1.5em 0" } }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 291,
+        lineNumber: 371,
         columnNumber: 11
       }, this),
       /* @__PURE__ */ jsxDEV("div", { children: [
-        /* @__PURE__ */ jsxDEV("h3", { style: { marginTop: 0 }, children: "Export Playlist" }, void 0, false, {
+        /* @__PURE__ */ jsxDEV("h3", { style: { marginTop: 0 }, children: "Export Current Playlist" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 293,
+          lineNumber: 374,
           columnNumber: 13
         }, this),
         /* @__PURE__ */ jsxDEV(
@@ -371,31 +419,32 @@ function App() {
             value: handleExportPlaylistData() || "",
             style: { minHeight: "85px", fontSize: "0.9em" },
             onClick: (e) => e.target.select(),
-            title: "Copy this exported playlist data (Ctrl+C) and paste it to import on another device."
+            title: "Copy this exported playlist data (Ctrl+C) and paste it to import on another device.",
+            placeholder: "Playlist data will appear here..."
           },
           void 0,
           false,
           {
             fileName: "<stdin>",
-            lineNumber: 294,
+            lineNumber: 375,
             columnNumber: 13
           },
           this
         )
       ] }, void 0, true, {
         fileName: "<stdin>",
-        lineNumber: 292,
+        lineNumber: 373,
         columnNumber: 11
       }, this),
       /* @__PURE__ */ jsxDEV("div", { style: { marginTop: "1.1em" }, children: [
         /* @__PURE__ */ jsxDEV("h3", { children: "Import Playlist" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 303,
+          lineNumber: 386,
           columnNumber: 13
         }, this),
         /* @__PURE__ */ jsxDEV("textarea", { id: "import-playlist-json", style: { minHeight: "60px", fontSize: "0.9em" }, placeholder: "Paste playlist JSON here" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 304,
+          lineNumber: 387,
           columnNumber: 13
         }, this),
         /* @__PURE__ */ jsxDEV("button", { onClick: () => {
@@ -408,42 +457,42 @@ function App() {
           }
         }, children: "Import Playlist JSON" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 305,
+          lineNumber: 388,
           columnNumber: 13
         }, this)
       ] }, void 0, true, {
         fileName: "<stdin>",
-        lineNumber: 302,
+        lineNumber: 385,
         columnNumber: 11
       }, this)
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 267,
-      columnNumber: 9
+      lineNumber: 343,
+      columnNumber: 10
     }, this) }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 266,
+      lineNumber: 341,
       columnNumber: 7
     }, this),
     modal && /* @__PURE__ */ jsxDEV("div", { className: "modal-bg", onClick: closeModal, children: /* @__PURE__ */ jsxDEV("div", { className: "modal-panel", onClick: (e) => e.stopPropagation(), children: modal.component && React.createElement(modal.component, { ...modal.props, closeModal }) }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 319,
+      lineNumber: 402,
       columnNumber: 11
     }, this) }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 318,
+      lineNumber: 401,
       columnNumber: 9
     }, this)
   ] }, void 0, true, {
     fileName: "<stdin>",
-    lineNumber: 231,
+    lineNumber: 305,
     columnNumber: 5
   }, this);
 }
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(/* @__PURE__ */ jsxDEV(App, {}, void 0, false, {
   fileName: "<stdin>",
-  lineNumber: 329,
+  lineNumber: 412,
   columnNumber: 13
 }));
 var stdin_default = App;
