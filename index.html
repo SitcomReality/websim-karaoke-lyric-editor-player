@@ -12,7 +12,7 @@
   <script src="https://cdn.jsdelivr.net/npm/webfontloader@1.6.28/webfontloader.js"></script>
   <!-- Color Thief for extracting colors from images -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/color-thief/2.3.2/color-thief.umd.js"></script>
-  <!-- Import Map for ES Modules -->
+  <!-- Import Map for ES Modules (only for non-React dependencies) -->
   <script type="importmap">
   {
     "imports": {
@@ -24,11 +24,6 @@
 </head>
 <body>
   <div id="root"></div>
-  <!-- Changed script type to module -->
-  <script type="module">
-    // Ensure Babel transforms the JSX within the module script
-    Babel.transformScriptTags(document.querySelectorAll('script[type="text/babel"]'));
-  </script>
   <script type="text/babel" data-type="module" src="src/App.jsx"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>

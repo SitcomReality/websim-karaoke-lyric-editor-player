@@ -1,6 +1,6 @@
 import { jsxDEV } from "react/jsx-dev-runtime";
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import ReactDOM from "react-dom/client";
+const { useState, useEffect, useRef, useCallback } = React;
+const ReactDOM = window.ReactDOM;
 import SongPlayer from "./components/SongPlayer.jsx";
 import PlaylistPanel from "./components/PlaylistPanel.jsx";
 import HistoryPanel from "./components/HistoryPanel.jsx";
@@ -227,7 +227,7 @@ function App() {
         false,
         {
           fileName: "<stdin>",
-          lineNumber: 232,
+          lineNumber: 233,
           columnNumber: 9
         },
         this
@@ -242,7 +242,7 @@ function App() {
         false,
         {
           fileName: "<stdin>",
-          lineNumber: 241,
+          lineNumber: 242,
           columnNumber: 9
         },
         this
@@ -258,14 +258,14 @@ function App() {
         false,
         {
           fileName: "<stdin>",
-          lineNumber: 245,
+          lineNumber: 246,
           columnNumber: 9
         },
         this
       )
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 231,
+      lineNumber: 232,
       columnNumber: 7
     }, this),
     /* @__PURE__ */ jsxDEV("div", { className: "central-area", children: /* @__PURE__ */ jsxDEV(
@@ -285,20 +285,20 @@ function App() {
       false,
       {
         fileName: "<stdin>",
-        lineNumber: 252,
+        lineNumber: 253,
         columnNumber: 9
       },
       this
     ) }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 251,
+      lineNumber: 252,
       columnNumber: 7
     }, this),
     /* @__PURE__ */ jsxDEV("div", { className: "panel right-panel", children: /* @__PURE__ */ jsxDEV("div", { className: "file-export-panel", children: [
       /* @__PURE__ */ jsxDEV("div", { children: [
         /* @__PURE__ */ jsxDEV("h3", { style: { marginTop: 0 }, children: "Export Song" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 268,
+          lineNumber: 269,
           columnNumber: 13
         }, this),
         /* @__PURE__ */ jsxDEV(
@@ -314,25 +314,25 @@ function App() {
           false,
           {
             fileName: "<stdin>",
-            lineNumber: 269,
+            lineNumber: 270,
             columnNumber: 13
           },
           this
         )
       ] }, void 0, true, {
         fileName: "<stdin>",
-        lineNumber: 267,
+        lineNumber: 268,
         columnNumber: 11
       }, this),
       /* @__PURE__ */ jsxDEV("div", { style: { marginTop: "1.1em" }, children: [
         /* @__PURE__ */ jsxDEV("h3", { children: "Import Song" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 278,
+          lineNumber: 279,
           columnNumber: 13
         }, this),
         /* @__PURE__ */ jsxDEV("textarea", { id: "import-song-json", style: { minHeight: "60px", fontSize: "0.9em" }, placeholder: "Paste song JSON here" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 279,
+          lineNumber: 280,
           columnNumber: 13
         }, this),
         /* @__PURE__ */ jsxDEV("button", { onClick: () => {
@@ -345,23 +345,23 @@ function App() {
           }
         }, children: "Import Song JSON" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 280,
+          lineNumber: 281,
           columnNumber: 13
         }, this)
       ] }, void 0, true, {
         fileName: "<stdin>",
-        lineNumber: 277,
+        lineNumber: 278,
         columnNumber: 11
       }, this),
       /* @__PURE__ */ jsxDEV("hr", { style: { margin: "1.5em 0" } }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 290,
+        lineNumber: 291,
         columnNumber: 11
       }, this),
       /* @__PURE__ */ jsxDEV("div", { children: [
         /* @__PURE__ */ jsxDEV("h3", { style: { marginTop: 0 }, children: "Export Playlist" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 292,
+          lineNumber: 293,
           columnNumber: 13
         }, this),
         /* @__PURE__ */ jsxDEV(
@@ -377,25 +377,25 @@ function App() {
           false,
           {
             fileName: "<stdin>",
-            lineNumber: 293,
+            lineNumber: 294,
             columnNumber: 13
           },
           this
         )
       ] }, void 0, true, {
         fileName: "<stdin>",
-        lineNumber: 291,
+        lineNumber: 292,
         columnNumber: 11
       }, this),
       /* @__PURE__ */ jsxDEV("div", { style: { marginTop: "1.1em" }, children: [
         /* @__PURE__ */ jsxDEV("h3", { children: "Import Playlist" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 302,
+          lineNumber: 303,
           columnNumber: 13
         }, this),
         /* @__PURE__ */ jsxDEV("textarea", { id: "import-playlist-json", style: { minHeight: "60px", fontSize: "0.9em" }, placeholder: "Paste playlist JSON here" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 303,
+          lineNumber: 304,
           columnNumber: 13
         }, this),
         /* @__PURE__ */ jsxDEV("button", { onClick: () => {
@@ -408,42 +408,42 @@ function App() {
           }
         }, children: "Import Playlist JSON" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 304,
+          lineNumber: 305,
           columnNumber: 13
         }, this)
       ] }, void 0, true, {
         fileName: "<stdin>",
-        lineNumber: 301,
+        lineNumber: 302,
         columnNumber: 11
       }, this)
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 266,
+      lineNumber: 267,
       columnNumber: 9
     }, this) }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 265,
+      lineNumber: 266,
       columnNumber: 7
     }, this),
     modal && /* @__PURE__ */ jsxDEV("div", { className: "modal-bg", onClick: closeModal, children: /* @__PURE__ */ jsxDEV("div", { className: "modal-panel", onClick: (e) => e.stopPropagation(), children: modal.component && React.createElement(modal.component, { ...modal.props, closeModal }) }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 318,
+      lineNumber: 319,
       columnNumber: 11
     }, this) }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 317,
+      lineNumber: 318,
       columnNumber: 9
     }, this)
   ] }, void 0, true, {
     fileName: "<stdin>",
-    lineNumber: 230,
+    lineNumber: 231,
     columnNumber: 5
   }, this);
 }
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(/* @__PURE__ */ jsxDEV(App, {}, void 0, false, {
   fileName: "<stdin>",
-  lineNumber: 328,
+  lineNumber: 329,
   columnNumber: 13
 }));
 var stdin_default = App;
