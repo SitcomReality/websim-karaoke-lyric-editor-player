@@ -1,17 +1,17 @@
 import { jsxDEV } from "react/jsx-dev-runtime";
 const { useState, useEffect, useRef, useCallback } = React;
 const ReactDOM = window.ReactDOM;
-import SongPlayer from "./components/SongPlayer.jsx";
-import PlaylistPanel from "./components/PlaylistPanel.jsx";
-import HistoryPanel from "./components/HistoryPanel.jsx";
-import AssetsPanel from "./components/AssetsPanel.jsx";
+import SongPlayer from "/src/components/SongPlayer.jsx";
+import PlaylistPanel from "/src/components/PlaylistPanel.jsx";
+import HistoryPanel from "/src/components/HistoryPanel.jsx";
+import AssetsPanel from "/src/components/AssetsPanel.jsx";
 import {
   loadProjectsFromStorage,
   saveProjectsToStorage,
   loadPlaylistFromStorage,
   savePlaylistToStorage
-} from "./storage/songData.js";
-import { getContrastTextColor } from "./util/color-theme.js";
+} from "/src/storage/songData.js";
+import { getContrastTextColor } from "/src/util/color-theme.js";
 function App() {
   const [projects, setProjects] = useState(() => loadProjectsFromStorage());
   const [playlist, setPlaylist] = useState(() => loadPlaylistFromStorage());
