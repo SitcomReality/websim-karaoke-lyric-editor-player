@@ -8,7 +8,6 @@ import SongHeaderImage from "./player/SongHeaderImage.jsx";
 import LyricTimingEditor from "./player/LyricTimingEditor.jsx";
 import { sliceLyricsByLine, clamp } from "../util/lyrics-util.js";
 import { guessTimingFromAudioAndLyrics } from "../util/color-theme.js";
-import { v4 as uuidv4 } from "uuid";
 function SongPlayer({
   project,
   onProjectSave,
@@ -146,17 +145,17 @@ function SongPlayer({
     return /* @__PURE__ */ jsxDEV("div", { className: "central-area", style: { justifyContent: "center", alignItems: "center", textAlign: "center" }, children: [
       /* @__PURE__ */ jsxDEV("h2", { children: "No song loaded" }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 186,
+        lineNumber: 184,
         columnNumber: 9
       }, this),
       /* @__PURE__ */ jsxDEV("p", { children: "Load or create a song project from the playlist/history panels at left..." }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 187,
+        lineNumber: 185,
         columnNumber: 9
       }, this)
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 185,
+      lineNumber: 183,
       columnNumber: 7
     }, this);
   }
@@ -183,14 +182,14 @@ function SongPlayer({
       false,
       {
         fileName: "<stdin>",
-        lineNumber: 210,
+        lineNumber: 208,
         columnNumber: 9
       },
       this
     ),
     /* @__PURE__ */ jsxDEV("div", { className: "song-title-large", children: project.title }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 215,
+      lineNumber: 213,
       columnNumber: 7
     }, this),
     /* @__PURE__ */ jsxDEV(
@@ -208,7 +207,7 @@ function SongPlayer({
       false,
       {
         fileName: "<stdin>",
-        lineNumber: 216,
+        lineNumber: 214,
         columnNumber: 7
       },
       this
@@ -227,7 +226,7 @@ function SongPlayer({
       false,
       {
         fileName: "<stdin>",
-        lineNumber: 225,
+        lineNumber: 223,
         columnNumber: 7
       },
       this
@@ -247,7 +246,7 @@ function SongPlayer({
       false,
       {
         fileName: "<stdin>",
-        lineNumber: 233,
+        lineNumber: 231,
         columnNumber: 7
       },
       this
@@ -255,7 +254,7 @@ function SongPlayer({
     /* @__PURE__ */ jsxDEV("div", { style: { marginTop: "1.35em", display: "flex", flexDirection: "row", gap: "0.3em" }, children: [
       /* @__PURE__ */ jsxDEV("button", { onClick: handleEditLyrics, children: "Edit Lyrics / Timings" }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 243,
+        lineNumber: 241,
         columnNumber: 9
       }, this),
       /* @__PURE__ */ jsxDEV(
@@ -270,19 +269,19 @@ function SongPlayer({
         false,
         {
           fileName: "<stdin>",
-          lineNumber: 244,
+          lineNumber: 242,
           columnNumber: 9
         },
         this
       )
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 242,
+      lineNumber: 240,
       columnNumber: 7
     }, this)
   ] }, void 0, true, {
     fileName: "<stdin>",
-    lineNumber: 208,
+    lineNumber: 206,
     columnNumber: 5
   }, this);
 }
