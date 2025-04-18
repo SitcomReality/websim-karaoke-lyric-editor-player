@@ -1,4 +1,5 @@
-// Utilities for color theme and simple automated timing
+// Utilities for color theme and simple automated timing (placeholder)
+// For this version, just get contrast for a bg
 
 export function getContrastTextColor(bgColor) {
   if (!bgColor) return "#fff";
@@ -13,6 +14,7 @@ export function getContrastTextColor(bgColor) {
 export function guessTimingFromAudioAndLyrics(audioBuffer, lyricsLines) {
   // If we had a model, would return array of seconds for start of each line.
   // For now, just uniform spread (duration is in audioBuffer.duration).
-  if (!audioBuffer) return lyricsLines.map((l,i,a) => i*((audioBuffer?.duration||0)/(a.length||1)||0));
+  if (!audioBuffer) return lyricsLines.map((l,i,a) => i*((audioBuffer.duration||0)/(a.length||1)||0));
   return lyricsLines.map((l,i,a) => i*((audioBuffer.duration||0)/(a.length||1)||0));
 }
+
